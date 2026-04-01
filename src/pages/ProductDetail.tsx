@@ -17,6 +17,7 @@ export default function ProductDetail() {
   const { addItem } = useCart();
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
