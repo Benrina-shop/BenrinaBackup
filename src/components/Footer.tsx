@@ -26,8 +26,9 @@ export default function Footer() {
           </p>
         </div>
       </div>
-      <div className="border-t py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} StepStyle. All rights reserved.
+      <div className="border-t py-4 text-center text-xs text-muted-foreground flex items-center justify-center gap-4">
+        <span>© {new Date().getFullYear()} StepStyle. All rights reserved.</span>
+        <Link to="/admin/login" className="hover:text-primary transition-colors">Admin</Link>
       </div>
     </footer>
   );
