@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { useCart } from "@/lib/cart";
 import { useState } from "react";
-import { ShoppingCart, ArrowLeft } from "lucide-react";
+import { ShoppingCart, ArrowLeft, Plus, Minus } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ProductDetail() {
@@ -17,6 +17,7 @@ export default function ProductDetail() {
   const { addItem } = useCart();
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -43,7 +44,7 @@ export default function ProductDetail() {
       name: product.name,
       price: Number(product.price),
       size: selectedSize || "One Size",
-      quantity: 1,
+      quantity,
       image: product.images?.[0] || "",
     });
     toast.success("Added to cart!");
@@ -160,6 +161,20 @@ export default function ProductDetail() {
               ) : (
                 <span className="text-destructive">Out of Stock</span>
               )}
+            </div>
+
+            {/* Quantity */}
+            <div>
+              <p className="font-medium mb-3">Quantity</p>
+              <div className="flex items-center gap-3">
+                <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1}>
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-10 text-center font-bold text-lg">{quantity}</span>
+                <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock}>
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
 
             <Button
