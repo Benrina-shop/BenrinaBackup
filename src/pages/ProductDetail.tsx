@@ -163,6 +163,20 @@ export default function ProductDetail() {
               )}
             </div>
 
+            {/* Quantity */}
+            <div>
+              <p className="font-medium mb-3">Quantity</p>
+              <div className="flex items-center gap-3">
+                <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1}>
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-10 text-center font-bold text-lg">{quantity}</span>
+                <Button variant="outline" size="icon" className="h-10 w-10" onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock}>
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
             <Button
               size="lg"
               className="w-full rounded-full py-6 text-base"
