@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { useCart } from "@/lib/cart";
 import { useState } from "react";
-import { ShoppingCart, ArrowLeft } from "lucide-react";
+import { ShoppingCart, ArrowLeft, Plus, Minus } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ProductDetail() {
