@@ -44,7 +44,7 @@ export default function ProductDetail() {
       name: product.name,
       price: Number(product.price),
       size: selectedSize || "One Size",
-      quantity: 1,
+      quantity,
       image: product.images?.[0] || "",
     });
     toast.success("Added to cart!");
