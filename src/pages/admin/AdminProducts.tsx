@@ -9,8 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Search, Eye, EyeOff } from "lucide-react";
 
 const categories = ["men", "women", "kids", "slippers", "sneakers"];
 const defaultSizes = ["6", "7", "8", "9", "10", "11", "12"];
@@ -23,6 +24,7 @@ interface ProductForm {
   sizes: string[];
   stock: string;
   images: string[];
+  is_active: boolean;
 }
 
 const emptyForm: ProductForm = {
@@ -33,6 +35,7 @@ const emptyForm: ProductForm = {
   sizes: [],
   stock: "0",
   images: [],
+  is_active: true,
 };
 
 export default function AdminProducts() {
@@ -41,6 +44,8 @@ export default function AdminProducts() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [uploading, setUploading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
   const { data: products, isLoading } = useQuery({
     queryKey: ["admin-products"],
@@ -54,6 +59,13 @@ export default function AdminProducts() {
     },
   });
 
+  const filtered = products?.filter((p) => {
+    const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
+      (p.description || "").toLowerCase().includes(search.toLowerCase());
+    const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  }) || [];
+
   const saveMutation = useMutation({
     mutationFn: async (product: ProductForm) => {
       const payload = {
@@ -64,8 +76,8 @@ export default function AdminProducts() {
         sizes: product.sizes,
         stock: parseInt(product.stock),
         images: product.images,
+        is_active: product.is_active,
       };
-
       if (editingId) {
         const { error } = await supabase.from("products").update(payload).eq("id", editingId);
         if (error) throw error;
@@ -95,6 +107,17 @@ export default function AdminProducts() {
     },
   });
 
+  const toggleActiveMutation = useMutation({
+    mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
+      const { error } = await supabase.from("products").update({ is_active }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+      toast.success("Product visibility updated!");
+    },
+  });
+
   const handleEdit = (product: any) => {
     setEditingId(product.id);
     setForm({
@@ -105,6 +128,7 @@ export default function AdminProducts() {
       sizes: product.sizes || [],
       stock: String(product.stock),
       images: product.images || [],
+      is_active: product.is_active,
     });
     setDialogOpen(true);
   };
@@ -145,7 +169,7 @@ export default function AdminProducts() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <h1 className="font-display text-3xl font-bold">Products</h1>
         <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) { setEditingId(null); setForm(emptyForm); } }}>
           <DialogTrigger asChild>
@@ -214,6 +238,13 @@ export default function AdminProducts() {
                   ))}
                 </div>
               </div>
+              <div className="flex items-center gap-3">
+                <Switch
+                  checked={form.is_active}
+                  onCheckedChange={(checked) => setForm({ ...form, is_active: checked })}
+                />
+                <Label>Active (visible to customers)</Label>
+              </div>
               <div>
                 <Label>Images</Label>
                 <Input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} />
@@ -244,13 +275,37 @@ export default function AdminProducts() {
         </Dialog>
       </div>
 
+      {/* Search & Filter */}
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search products..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map((c) => (
+              <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />
           ))}
         </div>
-      ) : products && products.length > 0 ? (
+      ) : filtered.length > 0 ? (
         <div className="rounded-xl border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -260,25 +315,46 @@ export default function AdminProducts() {
                   <th className="text-left p-3 font-medium">Category</th>
                   <th className="text-left p-3 font-medium">Price</th>
                   <th className="text-left p-3 font-medium">Stock</th>
+                  <th className="text-left p-3 font-medium">Status</th>
                   <th className="text-left p-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {products.map((p) => (
+                {filtered.map((p) => (
                   <tr key={p.id} className="border-t">
                     <td className="p-3">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                           <img src={p.images?.[0] || "/placeholder.svg"} alt="" className="h-full w-full object-cover" />
                         </div>
-                        <span className="font-medium">{p.name}</span>
+                        <div>
+                          <span className="font-medium">{p.name}</span>
+                          <p className="text-xs text-muted-foreground truncate max-w-[200px]">{p.description}</p>
+                        </div>
                       </div>
                     </td>
                     <td className="p-3">
                       <Badge variant="secondary">{p.category}</Badge>
                     </td>
                     <td className="p-3 font-medium">${Number(p.price).toFixed(2)}</td>
-                    <td className="p-3">{p.stock}</td>
+                    <td className="p-3">
+                      <span className={p.stock <= 5 ? "text-destructive font-bold" : ""}>
+                        {p.stock}
+                        {p.stock <= 5 && " ⚠️"}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      <button
+                        onClick={() => toggleActiveMutation.mutate({ id: p.id, is_active: !p.is_active })}
+                        className="flex items-center gap-1.5"
+                      >
+                        {p.is_active ? (
+                          <Badge className="bg-primary/10 text-primary border-primary/20"><Eye className="h-3 w-3 mr-1" /> Active</Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-muted-foreground"><EyeOff className="h-3 w-3 mr-1" /> Hidden</Badge>
+                        )}
+                      </button>
+                    </td>
                     <td className="p-3">
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" onClick={() => handleEdit(p)}>
@@ -303,7 +379,9 @@ export default function AdminProducts() {
           </div>
         </div>
       ) : (
-        <p className="text-center text-muted-foreground py-12">No products yet. Add your first product!</p>
+        <p className="text-center text-muted-foreground py-12">
+          {search || categoryFilter !== "all" ? "No products match your search." : "No products yet. Add your first product!"}
+        </p>
       )}
     </AdminLayout>
   );

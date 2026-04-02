@@ -4,10 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/AdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Eye, MessageCircle } from "lucide-react";
+import { Eye, MessageCircle, Search, Trash2, Phone } from "lucide-react";
 
 const statuses = ["pending", "confirmed", "shipped", "completed", "cancelled"];
 
@@ -23,6 +24,7 @@ export default function AdminOrders() {
   const queryClient = useQueryClient();
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
 
   const { data: orders, isLoading } = useQuery({
     queryKey: ["admin-orders"],
@@ -60,7 +62,28 @@ export default function AdminOrders() {
     },
   });
 
-  const filtered = orders?.filter((o) => filter === "all" || o.status === filter) || [];
+  const deleteOrder = useMutation({
+    mutationFn: async (id: string) => {
+      // Delete items first, then order
+      await supabase.from("order_items").delete().eq("order_id", id);
+      await supabase.from("admin_notifications").delete().eq("order_id", id);
+      const { error } = await supabase.from("orders").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      setSelectedOrder(null);
+      toast.success("Order deleted!");
+    },
+  });
+
+  const filtered = orders?.filter((o) => {
+    const matchesStatus = filter === "all" || o.status === filter;
+    const matchesSearch = o.customer_name.toLowerCase().includes(search.toLowerCase()) ||
+      o.phone.includes(search) ||
+      o.id.toLowerCase().includes(search.toLowerCase());
+    return matchesStatus && matchesSearch;
+  }) || [];
 
   const getWhatsAppLink = (order: any) => {
     const items = orderItems?.map((i) => `${i.product_name} (Size: ${i.size}) x${i.quantity}`).join("\n") || "";
@@ -72,19 +95,34 @@ export default function AdminOrders() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <h1 className="font-display text-3xl font-bold">Orders</h1>
-        <Select value={filter} onValueChange={setFilter}>
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="Filter" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Orders</SelectItem>
-            {statuses.map((s) => (
-              <SelectItem key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search by name, phone, ID..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10 w-60"
+            />
+          </div>
+          <Select value={filter} onValueChange={setFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Filter" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Orders</SelectItem>
+              {statuses.map((s) => (
+                <SelectItem key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="text-sm text-muted-foreground mb-4">
+        Showing {filtered.length} of {orders?.length || 0} orders
       </div>
 
       {isLoading ? (
@@ -106,10 +144,12 @@ export default function AdminOrders() {
               </thead>
               <tbody>
                 {filtered.map((order) => (
-                  <tr key={order.id} className="border-t">
+                  <tr key={order.id} className="border-t hover:bg-muted/30 transition-colors">
                     <td className="p-3">
                       <p className="font-medium">{order.customer_name}</p>
-                      <p className="text-xs text-muted-foreground">{order.phone}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Phone className="h-3 w-3" /> {order.phone}
+                      </p>
                     </td>
                     <td className="p-3 font-bold">${Number(order.total).toFixed(2)}</td>
                     <td className="p-3">
@@ -135,6 +175,16 @@ export default function AdminOrders() {
                         <Button variant="ghost" size="icon" onClick={() => setSelectedOrder(order)}>
                           <Eye className="h-4 w-4" />
                         </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive"
+                          onClick={() => {
+                            if (confirm("Delete this order permanently?")) deleteOrder.mutate(order.id);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -155,6 +205,7 @@ export default function AdminOrders() {
           </DialogHeader>
           {selectedOrder && (
             <div className="space-y-4">
+              <div className="text-xs text-muted-foreground">ID: {selectedOrder.id}</div>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <p className="text-muted-foreground">Customer</p>
@@ -209,13 +260,24 @@ export default function AdminOrders() {
                 )}
               </div>
 
-              {/* WhatsApp */}
-              <a href={getWhatsAppLink(selectedOrder)} target="_blank" rel="noopener noreferrer">
-                <Button className="w-full bg-[hsl(142,70%,45%)] hover:bg-[hsl(142,70%,40%)]">
-                  <MessageCircle className="mr-2 h-4 w-4" />
-                  Contact on WhatsApp
+              {/* Actions */}
+              <div className="flex gap-2">
+                <a href={getWhatsAppLink(selectedOrder)} target="_blank" rel="noopener noreferrer" className="flex-1">
+                  <Button className="w-full bg-[hsl(142,70%,45%)] hover:bg-[hsl(142,70%,40%)]">
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    WhatsApp
+                  </Button>
+                </a>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (confirm("Delete this order permanently?")) deleteOrder.mutate(selectedOrder.id);
+                  }}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
                 </Button>
-              </a>
+              </div>
             </div>
           )}
         </DialogContent>
