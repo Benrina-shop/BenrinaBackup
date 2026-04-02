@@ -74,7 +74,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 flex-col border-r bg-card p-4">
         <Link to="/admin" className="font-display text-xl font-bold text-primary mb-8 px-3">
-          StepStyle Admin
+          BENRINA Admin
         </Link>
         <nav className="flex flex-col gap-1 flex-1">
           {navItems.map((item) => (

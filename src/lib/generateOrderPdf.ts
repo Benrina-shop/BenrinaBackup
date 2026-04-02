@@ -125,5 +125,5 @@ export function generateOrderPdf(data: OrderPdfData) {
   );
 
   // Save
-  doc.save(`StepStyle-Order-${data.orderId.slice(0, 8).toUpperCase()}.pdf`);
+  doc.save(`BENRINA-Order-${data.orderId.slice(0, 8).toUpperCase()}.pdf`);
 }

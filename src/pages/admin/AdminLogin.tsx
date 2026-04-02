@@ -51,7 +51,7 @@ export default function AdminLogin() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="font-display text-2xl">Admin Login</CardTitle>
-          <p className="text-sm text-muted-foreground">StepStyle Admin Panel</p>
+          <p className="text-sm text-muted-foreground">BENRINA Admin Panel</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
