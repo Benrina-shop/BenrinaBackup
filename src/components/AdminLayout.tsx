@@ -2,7 +2,7 @@ import { useEffect, useState, ReactNode } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Package, ClipboardList, Bell, LogOut } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardList, Bell, LogOut, ImageIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 interface AdminLayoutProps {
@@ -13,6 +13,7 @@ const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { to: "/admin/slider", label: "Slider", icon: ImageIcon },
 ];
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
