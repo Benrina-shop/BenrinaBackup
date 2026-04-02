@@ -20,7 +20,7 @@ export function generateOrderPdf(data: OrderPdfData) {
   // Header
   doc.setFontSize(22);
   doc.setFont("helvetica", "bold");
-  doc.text("StepStyle", pageWidth / 2, y, { align: "center" });
+  doc.text("BENRINA", pageWidth / 2, y, { align: "center" });
   y += 8;
   doc.setFontSize(12);
   doc.setFont("helvetica", "normal");
@@ -125,5 +125,5 @@ export function generateOrderPdf(data: OrderPdfData) {
   );
 
   // Save
-  doc.save(`StepStyle-Order-${data.orderId.slice(0, 8).toUpperCase()}.pdf`);
+  doc.save(`BENRINA-Order-${data.orderId.slice(0, 8).toUpperCase()}.pdf`);
 }

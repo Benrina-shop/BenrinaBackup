@@ -2,7 +2,7 @@ import { useEffect, useState, ReactNode } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Package, ClipboardList, Bell, LogOut } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardList, Bell, LogOut, ImageIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 interface AdminLayoutProps {
@@ -13,6 +13,7 @@ const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { to: "/admin/slider", label: "Slider", icon: ImageIcon },
 ];
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
@@ -73,7 +74,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 flex-col border-r bg-card p-4">
         <Link to="/admin" className="font-display text-xl font-bold text-primary mb-8 px-3">
-          StepStyle Admin
+          BENRINA Admin
         </Link>
         <nav className="flex flex-col gap-1 flex-1">
           {navItems.map((item) => (

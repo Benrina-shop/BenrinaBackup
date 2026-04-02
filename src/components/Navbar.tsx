@@ -3,6 +3,7 @@ import { ShoppingCart, Search, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { useState } from "react";
+import logo from "@/assets/benrina-logo.jpeg";
 
 export default function Navbar() {
   const { itemCount } = useCart();
@@ -11,8 +12,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="font-display text-2xl font-bold text-primary">
-          StepStyle
+        <Link to="/" className="flex items-center gap-2">
+          <img src={logo} alt="BENRINA" className="h-10 w-10 rounded-full object-cover" />
+          <span className="font-display text-2xl font-bold text-primary">BENRINA</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">

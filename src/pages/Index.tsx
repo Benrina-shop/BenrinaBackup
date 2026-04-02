@@ -6,7 +6,7 @@ import ProductCard from "@/components/ProductCard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import heroBanner from "@/assets/hero-banner.jpg";
+import HeroSlider from "@/components/HeroSlider";
 
 const categories = [
   { name: "Men", slug: "men", icon: "👞" },
@@ -35,26 +35,7 @@ export default function Index() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={heroBanner} alt="Premium shoes collection" className="h-full w-full object-cover" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-foreground/50" />
-        </div>
-        <div className="container relative z-10 flex min-h-[70vh] flex-col items-center justify-center text-center py-20">
-          <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold text-primary-foreground mb-6 animate-fade-in">
-            Walk in Style
-          </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/80 mb-8 max-w-2xl animate-fade-in">
-            Discover our curated collection of premium shoes, sneakers & slippers for every occasion.
-          </p>
-          <Link to="/products">
-            <Button size="lg" className="text-base px-8 py-6 rounded-full shadow-lg hover:scale-105 transition-transform">
-              Shop Now
-            </Button>
-          </Link>
-        </div>
-      </section>
+      <HeroSlider />
 
       {/* Categories */}
       <section className="container py-16">
