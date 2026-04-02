@@ -20,7 +20,7 @@ export function generateOrderPdf(data: OrderPdfData) {
   // Header
   doc.setFontSize(22);
   doc.setFont("helvetica", "bold");
-  doc.text("StepStyle", pageWidth / 2, y, { align: "center" });
+  doc.text("BENRINA", pageWidth / 2, y, { align: "center" });
   y += 8;
   doc.setFontSize(12);
   doc.setFont("helvetica", "normal");
