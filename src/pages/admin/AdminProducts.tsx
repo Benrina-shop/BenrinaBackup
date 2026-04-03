@@ -69,7 +69,7 @@ export default function AdminProducts() {
     return Array.from(all).sort();
   })();
 
-
+  const filtered = products?.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
       (p.description || "").toLowerCase().includes(search.toLowerCase());
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
