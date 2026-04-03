@@ -168,7 +168,7 @@ export default function Checkout() {
                     <br />
                     <span className="text-muted-foreground text-xs">Size: {item.size}</span>
                   </span>
-                  <span className="font-medium">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="font-medium">LKR {(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
