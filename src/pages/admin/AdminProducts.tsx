@@ -288,8 +288,9 @@ export default function AdminProducts() {
                 <Label>Active (visible to customers)</Label>
               </div>
               <div>
-                <Label>Images</Label>
-                <Input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} />
+                <Label>Images (you can select multiple)</Label>
+                <Input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} className="mt-1" />
+                <p className="text-xs text-muted-foreground mt-1">Select multiple images at once, or upload more anytime</p>
                 {uploading && <p className="text-sm text-muted-foreground mt-1">Uploading...</p>}
                 {form.images.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
