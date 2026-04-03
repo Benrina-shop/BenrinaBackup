@@ -222,14 +222,46 @@ export default function AdminProducts() {
               </div>
               <div>
                 <Label>Category *</Label>
-                <Select value={form.category} onValueChange={(val) => setForm({ ...form, category: val })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {showNewCategory ? (
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      placeholder="Enter new category name"
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      autoFocus
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (newCategory.trim()) {
+                          setForm({ ...form, category: newCategory.trim().toLowerCase() });
+                          setShowNewCategory(false);
+                          setNewCategory("");
+                        }
+                      }}
+                    >
+                      Add
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => { setShowNewCategory(false); setNewCategory(""); }}>
+                      Cancel
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 mt-1">
+                    <Select value={form.category} onValueChange={(val) => setForm({ ...form, category: val })}>
+                      <SelectTrigger className="flex-1"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {categories.map((c) => (
+                          <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button type="button" variant="outline" size="icon" onClick={() => setShowNewCategory(true)} title="Create new category">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
               <div>
                 <Label>Available Sizes</Label>
