@@ -62,7 +62,14 @@ export default function AdminProducts() {
     },
   });
 
-  const filtered = products?.filter((p) => {
+  // Dynamic categories: defaults + any from existing products
+  const categories = (() => {
+    const fromProducts = products?.map((p) => p.category) || [];
+    const all = new Set([...defaultCategories, ...fromProducts]);
+    return Array.from(all).sort();
+  })();
+
+
     const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
       (p.description || "").toLowerCase().includes(search.toLowerCase());
     const matchesCategory = categoryFilter === "all" || p.category === categoryFilter;
