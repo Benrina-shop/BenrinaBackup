@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Loader2, Search, Eye, EyeOff } from "lucide-react";
 
-const categories = ["men", "women", "kids", "slippers", "sneakers"];
+const defaultCategories = ["men", "women", "kids", "slippers", "sneakers"];
 const defaultSizes = ["6", "7", "8", "9", "10", "11", "12"];
 
 interface ProductForm {
@@ -46,6 +46,9 @@ export default function AdminProducts() {
   const [uploading, setUploading] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [newCategory, setNewCategory] = useState("");
+  const [showNewCategory, setShowNewCategory] = useState(false);
+
 
   const { data: products, isLoading } = useQuery({
     queryKey: ["admin-products"],
@@ -58,6 +61,13 @@ export default function AdminProducts() {
       return data;
     },
   });
+
+  // Dynamic categories: defaults + any from existing products
+  const categories = (() => {
+    const fromProducts = products?.map((p) => p.category) || [];
+    const all = new Set([...defaultCategories, ...fromProducts]);
+    return Array.from(all).sort();
+  })();
 
   const filtered = products?.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -212,14 +222,46 @@ export default function AdminProducts() {
               </div>
               <div>
                 <Label>Category *</Label>
-                <Select value={form.category} onValueChange={(val) => setForm({ ...form, category: val })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {showNewCategory ? (
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      placeholder="Enter new category name"
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      autoFocus
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (newCategory.trim()) {
+                          setForm({ ...form, category: newCategory.trim().toLowerCase() });
+                          setShowNewCategory(false);
+                          setNewCategory("");
+                        }
+                      }}
+                    >
+                      Add
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => { setShowNewCategory(false); setNewCategory(""); }}>
+                      Cancel
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 mt-1">
+                    <Select value={form.category} onValueChange={(val) => setForm({ ...form, category: val })}>
+                      <SelectTrigger className="flex-1"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {categories.map((c) => (
+                          <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button type="button" variant="outline" size="icon" onClick={() => setShowNewCategory(true)} title="Create new category">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
               <div>
                 <Label>Available Sizes</Label>
@@ -246,8 +288,9 @@ export default function AdminProducts() {
                 <Label>Active (visible to customers)</Label>
               </div>
               <div>
-                <Label>Images</Label>
-                <Input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} />
+                <Label>Images (you can select multiple)</Label>
+                <Input type="file" accept="image/*" multiple onChange={handleImageUpload} disabled={uploading} className="mt-1" />
+                <p className="text-xs text-muted-foreground mt-1">Select multiple images at once, or upload more anytime</p>
                 {uploading && <p className="text-sm text-muted-foreground mt-1">Uploading...</p>}
                 {form.images.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">

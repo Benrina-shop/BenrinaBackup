@@ -11,7 +11,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 
-const categories = ["all", "men", "women", "kids", "slippers", "sneakers"];
+const defaultCategories = ["men", "women", "kids", "slippers", "sneakers"];
 
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -32,6 +32,13 @@ export default function Products() {
       return data;
     },
   });
+
+  // Dynamic categories from products
+  const categories = (() => {
+    const fromProducts = products?.map((p) => p.category) || [];
+    const all = new Set([...defaultCategories, ...fromProducts]);
+    return ["all", ...Array.from(all).sort()];
+  })();
 
   const filtered = useMemo(() => {
     if (!products) return [];
