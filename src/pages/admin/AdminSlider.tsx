@@ -8,13 +8,13 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Trash2, Plus, ArrowUp, ArrowDown, Loader2 } from "lucide-react";
+import { Trash2, Plus, ArrowUp, ArrowDown, Loader2, Upload } from "lucide-react";
 
 export default function AdminSlider() {
   const queryClient = useQueryClient();
-  const [imageUrl, setImageUrl] = useState("");
   const [title, setTitle] = useState("");
   const [adding, setAdding] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const { data: slides, isLoading } = useQuery({
     queryKey: ["admin-slider-images"],
@@ -32,21 +32,41 @@ export default function AdminSlider() {
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!imageUrl.trim()) return;
+    if (!selectedFile) {
+      toast.error("Please select an image file");
+      return;
+    }
     setAdding(true);
-    const maxOrder = slides?.length ? Math.max(...slides.map((s) => s.sort_order)) + 1 : 0;
-    const { error } = await supabase.from("slider_images").insert({
-      image_url: imageUrl.trim(),
-      title: title.trim() || null,
-      sort_order: maxOrder,
-    });
-    if (error) {
-      toast.error(error.message);
-    } else {
+    try {
+      const fileExt = selectedFile.name.split(".").pop();
+      const filePath = `slider/${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(filePath, selectedFile);
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(filePath);
+
+      const maxOrder = slides?.length ? Math.max(...slides.map((s) => s.sort_order)) + 1 : 0;
+      const { error } = await supabase.from("slider_images").insert({
+        image_url: urlData.publicUrl,
+        title: title.trim() || null,
+        sort_order: maxOrder,
+      });
+      if (error) throw error;
+
       toast.success("Slide added");
-      setImageUrl("");
+      setSelectedFile(null);
       setTitle("");
+      // Reset file input
+      const fileInput = document.getElementById("slider-file-input") as HTMLInputElement;
+      if (fileInput) fileInput.value = "";
       refresh();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to add slide");
     }
     setAdding(false);
   };
@@ -91,16 +111,22 @@ export default function AdminSlider() {
         <CardContent>
           <form onSubmit={handleAdd} className="flex flex-col md:flex-row gap-4 items-end">
             <div className="flex-1">
-              <Label>Image URL</Label>
-              <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." required />
+              <Label>Image</Label>
+              <Input
+                id="slider-file-input"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                required
+              />
             </div>
             <div className="flex-1">
               <Label>Title (optional)</Label>
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Slide title" />
             </div>
             <Button type="submit" disabled={adding}>
-              {adding ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
-              Add Slide
+              {adding ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}
+              Upload Slide
             </Button>
           </form>
         </CardContent>
@@ -116,7 +142,6 @@ export default function AdminSlider() {
                 <img src={slide.image_url} alt={slide.title || "Slide"} className="h-20 w-32 rounded object-cover" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium truncate">{slide.title || "Untitled"}</p>
-                  <p className="text-xs text-muted-foreground truncate">{slide.image_url}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch checked={slide.is_active} onCheckedChange={() => toggleActive(slide.id, slide.is_active)} />

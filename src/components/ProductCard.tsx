@@ -27,7 +27,7 @@ export default function ProductCard({ id, name, price, image, category }: Produc
           <h3 className="font-display text-lg font-semibold leading-tight mb-2 group-hover:text-primary transition-colors">
             {name}
           </h3>
-          <p className="text-lg font-bold text-primary">${price.toFixed(2)}</p>
+          <p className="text-lg font-bold text-primary">LKR {price.toFixed(2)}</p>
         </CardContent>
       </Card>
     </Link>

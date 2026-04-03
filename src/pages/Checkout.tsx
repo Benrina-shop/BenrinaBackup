@@ -168,13 +168,13 @@ export default function Checkout() {
                     <br />
                     <span className="text-muted-foreground text-xs">Size: {item.size}</span>
                   </span>
-                  <span className="font-medium">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="font-medium">LKR {(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
             <div className="border-t pt-3 flex justify-between font-bold text-lg">
               <span>Total</span>
-              <span className="text-primary">${total.toFixed(2)}</span>
+              <span className="text-primary">LKR {total.toFixed(2)}</span>
             </div>
             <p className="text-xs text-muted-foreground mt-4">
               No online payment needed. We'll contact you to confirm and arrange delivery.

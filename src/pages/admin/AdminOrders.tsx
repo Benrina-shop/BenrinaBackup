@@ -88,7 +88,7 @@ export default function AdminOrders() {
   const getWhatsAppLink = (order: any) => {
     const items = orderItems?.map((i) => `${i.product_name} (Size: ${i.size}) x${i.quantity}`).join("\n") || "";
     const msg = encodeURIComponent(
-      `Hi ${order.customer_name}! 👋\n\nThank you for your order at StepStyle!\n\n📦 Order Details:\n${items}\n\n💰 Total: $${Number(order.total).toFixed(2)}\n📍 Delivery: ${order.address}\n\nWe'd like to confirm your order. Please reply to proceed!`
+      `Hi ${order.customer_name}! 👋\n\nThank you for your order at BENRINA!\n\n📦 Order Details:\n${items}\n\n💰 Total: LKR ${Number(order.total).toFixed(2)}\n📍 Delivery: ${order.address}\n\nWe'd like to confirm your order. Please reply to proceed!`
     );
     return `https://wa.me/${order.whatsapp.replace(/[^0-9]/g, "")}?text=${msg}`;
   };
@@ -151,7 +151,7 @@ export default function AdminOrders() {
                         <Phone className="h-3 w-3" /> {order.phone}
                       </p>
                     </td>
-                    <td className="p-3 font-bold">${Number(order.total).toFixed(2)}</td>
+                    <td className="p-3 font-bold">LKR {Number(order.total).toFixed(2)}</td>
                     <td className="p-3">
                       <Select
                         value={order.status}
@@ -239,7 +239,7 @@ export default function AdminOrders() {
                 </div>
                 <div>
                   <p className="text-muted-foreground">Total</p>
-                  <p className="font-bold text-primary text-lg">${Number(selectedOrder.total).toFixed(2)}</p>
+                  <p className="font-bold text-primary text-lg">LKR {Number(selectedOrder.total).toFixed(2)}</p>
                 </div>
               </div>
 
@@ -251,7 +251,7 @@ export default function AdminOrders() {
                     {orderItems.map((item) => (
                       <div key={item.id} className="flex justify-between p-2 rounded bg-muted/50 text-sm">
                         <span>{item.product_name} (Size: {item.size}) × {item.quantity}</span>
-                        <span className="font-medium">${(Number(item.price) * item.quantity).toFixed(2)}</span>
+                        <span className="font-medium">LKR {(Number(item.price) * item.quantity).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>

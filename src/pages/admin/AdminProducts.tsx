@@ -336,7 +336,7 @@ export default function AdminProducts() {
                     <td className="p-3">
                       <Badge variant="secondary">{p.category}</Badge>
                     </td>
-                    <td className="p-3 font-medium">${Number(p.price).toFixed(2)}</td>
+                    <td className="p-3 font-medium">LKR {Number(p.price).toFixed(2)}</td>
                     <td className="p-3">
                       <span className={p.stock <= 5 ? "text-destructive font-bold" : ""}>
                         {p.stock}

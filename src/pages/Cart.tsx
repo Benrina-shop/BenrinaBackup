@@ -78,7 +78,7 @@ export default function Cart() {
                       </Button>
                     </div>
                     <p className="font-bold text-primary">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      LKR {(item.price * item.quantity).toFixed(2)}
                     </p>
                     <Button
                       variant="ghost"
@@ -99,7 +99,7 @@ export default function Cart() {
             <div className="space-y-2 text-sm mb-6">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>${total.toFixed(2)}</span>
+                <span>LKR {total.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
@@ -107,7 +107,7 @@ export default function Cart() {
               </div>
               <div className="border-t pt-2 flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span className="text-primary">${total.toFixed(2)}</span>
+                <span className="text-primary">LKR {total.toFixed(2)}</span>
               </div>
             </div>
             <Button
