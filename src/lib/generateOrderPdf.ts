@@ -110,7 +110,7 @@ export function generateOrderPdf(data: OrderPdfData) {
   doc.setFontSize(13);
   doc.setFont("helvetica", "bold");
   doc.text("Total:", 130, y);
-  doc.text(`$${data.total.toFixed(2)}`, 170, y);
+  doc.text(`LKR ${data.total.toFixed(2)}`, 170, y);
   y += 15;
 
   // Footer note
