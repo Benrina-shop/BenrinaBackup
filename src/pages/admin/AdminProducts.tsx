@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Loader2, Search, Eye, EyeOff } from "lucide-react";
 
-const categories = ["men", "women", "kids", "slippers", "sneakers"];
+const defaultCategories = ["men", "women", "kids", "slippers", "sneakers"];
 const defaultSizes = ["6", "7", "8", "9", "10", "11", "12"];
 
 interface ProductForm {
