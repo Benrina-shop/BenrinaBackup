@@ -239,7 +239,7 @@ export default function AdminOrders() {
                 </div>
                 <div>
                   <p className="text-muted-foreground">Total</p>
-                  <p className="font-bold text-primary text-lg">${Number(selectedOrder.total).toFixed(2)}</p>
+                  <p className="font-bold text-primary text-lg">LKR {Number(selectedOrder.total).toFixed(2)}</p>
                 </div>
               </div>
 
