@@ -46,6 +46,15 @@ export default function AdminProducts() {
   const [uploading, setUploading] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [newCategory, setNewCategory] = useState("");
+  const [showNewCategory, setShowNewCategory] = useState(false);
+
+  // Dynamic categories: defaults + any from existing products
+  const categories = (() => {
+    const fromProducts = products?.map((p) => p.category) || [];
+    const all = new Set([...defaultCategories, ...fromProducts]);
+    return Array.from(all).sort();
+  })();
 
   const { data: products, isLoading } = useQuery({
     queryKey: ["admin-products"],
