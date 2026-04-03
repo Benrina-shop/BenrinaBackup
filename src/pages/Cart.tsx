@@ -78,7 +78,7 @@ export default function Cart() {
                       </Button>
                     </div>
                     <p className="font-bold text-primary">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      LKR {(item.price * item.quantity).toFixed(2)}
                     </p>
                     <Button
                       variant="ghost"
