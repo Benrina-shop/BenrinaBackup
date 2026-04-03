@@ -33,6 +33,13 @@ export default function Products() {
     },
   });
 
+  // Dynamic categories from products
+  const categories = (() => {
+    const fromProducts = products?.map((p) => p.category) || [];
+    const all = new Set([...defaultCategories, ...fromProducts]);
+    return ["all", ...Array.from(all).sort()];
+  })();
+
   const filtered = useMemo(() => {
     if (!products) return [];
     let result = products;
