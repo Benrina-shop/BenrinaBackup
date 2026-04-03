@@ -98,8 +98,8 @@ export function generateOrderPdf(data: OrderPdfData) {
     doc.text(item.name.substring(0, 35), 22, y);
     doc.text(item.size, 100, y);
     doc.text(String(item.quantity), 125, y);
-    doc.text(`$${item.price.toFixed(2)}`, 145, y);
-    doc.text(`$${itemTotal.toFixed(2)}`, 170, y);
+     doc.text(`LKR ${item.price.toFixed(2)}`, 145, y);
+     doc.text(`LKR ${itemTotal.toFixed(2)}`, 170, y);
     y += 7;
   });
 
