@@ -151,7 +151,7 @@ export default function AdminOrders() {
                         <Phone className="h-3 w-3" /> {order.phone}
                       </p>
                     </td>
-                    <td className="p-3 font-bold">${Number(order.total).toFixed(2)}</td>
+                    <td className="p-3 font-bold">LKR {Number(order.total).toFixed(2)}</td>
                     <td className="p-3">
                       <Select
                         value={order.status}
