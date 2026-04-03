@@ -88,7 +88,7 @@ export default function AdminOrders() {
   const getWhatsAppLink = (order: any) => {
     const items = orderItems?.map((i) => `${i.product_name} (Size: ${i.size}) x${i.quantity}`).join("\n") || "";
     const msg = encodeURIComponent(
-      `Hi ${order.customer_name}! 👋\n\nThank you for your order at StepStyle!\n\n📦 Order Details:\n${items}\n\n💰 Total: $${Number(order.total).toFixed(2)}\n📍 Delivery: ${order.address}\n\nWe'd like to confirm your order. Please reply to proceed!`
+      `Hi ${order.customer_name}! 👋\n\nThank you for your order at BENRINA!\n\n📦 Order Details:\n${items}\n\n💰 Total: LKR ${Number(order.total).toFixed(2)}\n📍 Delivery: ${order.address}\n\nWe'd like to confirm your order. Please reply to proceed!`
     );
     return `https://wa.me/${order.whatsapp.replace(/[^0-9]/g, "")}?text=${msg}`;
   };
