@@ -107,7 +107,7 @@ export default function Cart() {
               </div>
               <div className="border-t pt-2 flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span className="text-primary">${total.toFixed(2)}</span>
+                <span className="text-primary">LKR {total.toFixed(2)}</span>
               </div>
             </div>
             <Button

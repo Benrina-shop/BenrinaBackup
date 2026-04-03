@@ -82,6 +82,11 @@ export default function AdminLogin() {
               Sign In
             </Button>
           </form>
+          <div className="mt-4 text-center">
+            <Link to="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              ← Back to Home
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -125,7 +125,7 @@ export default function ProductDetail() {
               </Badge>
               <h1 className="font-display text-3xl font-bold">{product.name}</h1>
               <p className="text-3xl font-bold text-primary mt-2">
-                ${Number(product.price).toFixed(2)}
+                LKR {Number(product.price).toFixed(2)}
               </p>
             </div>
 

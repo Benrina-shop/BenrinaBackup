@@ -251,7 +251,7 @@ export default function AdminOrders() {
                     {orderItems.map((item) => (
                       <div key={item.id} className="flex justify-between p-2 rounded bg-muted/50 text-sm">
                         <span>{item.product_name} (Size: {item.size}) × {item.quantity}</span>
-                        <span className="font-medium">${(Number(item.price) * item.quantity).toFixed(2)}</span>
+                        <span className="font-medium">LKR {(Number(item.price) * item.quantity).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
