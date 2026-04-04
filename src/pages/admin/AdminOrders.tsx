@@ -292,7 +292,7 @@ export default function AdminOrders() {
                 <Button
                   type="button"
                   className="flex-1 bg-success text-success-foreground hover:bg-success/90"
-                  onClick={() => window.open(getWhatsAppLink(selectedOrder), "_blank", "noopener,noreferrer")}
+                  onClick={() => openWhatsAppChat(selectedOrder)}
                 >
                   <MessageCircle className="mr-2 h-4 w-4" />
                   WhatsApp
