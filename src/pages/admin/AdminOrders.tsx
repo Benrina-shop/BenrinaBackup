@@ -275,12 +275,14 @@ export default function AdminOrders() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <a href={getWhatsAppLink(selectedOrder)} target="_blank" rel="noopener noreferrer" className="flex-1">
-                  <Button className="w-full bg-[hsl(142,70%,45%)] hover:bg-[hsl(142,70%,40%)]">
-                    <MessageCircle className="mr-2 h-4 w-4" />
-                    WhatsApp
-                  </Button>
-                </a>
+                <Button
+                  type="button"
+                  className="flex-1 bg-success text-success-foreground hover:bg-success/90"
+                  onClick={() => window.open(getWhatsAppLink(selectedOrder), "_blank", "noopener,noreferrer")}
+                >
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  WhatsApp
+                </Button>
                 <Button
                   variant="destructive"
                   onClick={() => {
