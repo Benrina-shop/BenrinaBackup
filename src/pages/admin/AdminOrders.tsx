@@ -103,7 +103,21 @@ export default function AdminOrders() {
     const msg = encodeURIComponent(
       `Hi ${order.customer_name}! 👋\n\nThank you for your order at BENRINA!\n\n📦 Order Details:\n${items}\n\n💰 Total: LKR ${Number(order.total).toFixed(2)}\n📍 Delivery: ${order.address}\n\nWe'd like to confirm your order. Please reply to proceed!`
     );
-    return `https://wa.me/${formatWhatsAppNumber(order.whatsapp)}?text=${msg}`;
+    return `https://api.whatsapp.com/send?phone=${formatWhatsAppNumber(order.whatsapp)}&text=${msg}`;
+  };
+
+  const openWhatsAppChat = (order: any) => {
+    const url = getWhatsAppLink(order);
+
+    if (window.top && window.top !== window) {
+      window.top.location.href = url;
+      return;
+    }
+
+    const popup = window.open(url, "_blank", "noopener,noreferrer");
+    if (!popup) {
+      window.location.href = url;
+    }
   };
 
   return (
@@ -278,7 +292,7 @@ export default function AdminOrders() {
                 <Button
                   type="button"
                   className="flex-1 bg-success text-success-foreground hover:bg-success/90"
-                  onClick={() => window.open(getWhatsAppLink(selectedOrder), "_blank", "noopener,noreferrer")}
+                  onClick={() => openWhatsAppChat(selectedOrder)}
                 >
                   <MessageCircle className="mr-2 h-4 w-4" />
                   WhatsApp
