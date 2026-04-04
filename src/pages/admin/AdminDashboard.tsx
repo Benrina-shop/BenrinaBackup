@@ -115,7 +115,7 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm">${Number(order.total).toFixed(2)}</span>
+                      <span className="font-bold text-sm">LKR {Number(order.total).toFixed(2)}</span>
                       <Badge className={statusColor[order.status] || ""}>
                         {order.status}
                       </Badge>
