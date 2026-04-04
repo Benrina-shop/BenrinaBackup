@@ -108,16 +108,13 @@ export default function AdminOrders() {
 
   const openWhatsAppChat = (order: any) => {
     const url = getWhatsAppLink(order);
-
-    if (window.top && window.top !== window) {
-      window.top.location.href = url;
-      return;
-    }
-
-    const popup = window.open(url, "_blank", "noopener,noreferrer");
-    if (!popup) {
-      window.location.href = url;
-    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   return (
