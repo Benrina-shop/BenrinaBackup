@@ -85,12 +85,25 @@ export default function AdminOrders() {
     return matchesStatus && matchesSearch;
   }) || [];
 
+  const formatWhatsAppNumber = (num: string) => {
+    let digits = num.replace(/[^0-9]/g, "");
+    // Sri Lankan numbers: convert local format (07x) to international (947x)
+    if (digits.startsWith("0")) {
+      digits = "94" + digits.slice(1);
+    }
+    // If number doesn't start with country code, assume Sri Lanka
+    if (!digits.startsWith("94") && digits.length <= 10) {
+      digits = "94" + digits;
+    }
+    return digits;
+  };
+
   const getWhatsAppLink = (order: any) => {
     const items = orderItems?.map((i) => `${i.product_name} (Size: ${i.size}) x${i.quantity}`).join("\n") || "";
     const msg = encodeURIComponent(
       `Hi ${order.customer_name}! 👋\n\nThank you for your order at BENRINA!\n\n📦 Order Details:\n${items}\n\n💰 Total: LKR ${Number(order.total).toFixed(2)}\n📍 Delivery: ${order.address}\n\nWe'd like to confirm your order. Please reply to proceed!`
     );
-    return `https://wa.me/${order.whatsapp.replace(/[^0-9]/g, "")}?text=${msg}`;
+    return `https://wa.me/${formatWhatsAppNumber(order.whatsapp)}?text=${msg}`;
   };
 
   return (
